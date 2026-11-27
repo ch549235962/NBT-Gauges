@@ -2,6 +2,7 @@
 
 面向原始 **BMW NBT／ID4（x86 QNX）** 的独立车辆仪表开发项目。
 设计方向：**电脑识别车辆并匹配配置，NBT 只保存选定数据项，负责采集和显示。**
+车机端优先复用原始 ID4 的运动仪表页面，沿用原厂双表盘和交互。
 
 **当前为电脑端配置准备原型：没有可刷写的温度表插件，实车验证配置数为 0。**
 首个候选验证车型是用户提供的 **2014 F20／N13**，尚未取得实际 ECU 身份或验证数据流。
@@ -44,11 +45,30 @@ python -m unittest vehicle_gauges.test_provision -v
 macOS 在 `~/Library/Application Support/NBTGauges`，Windows 在 `%LOCALAPPDATA%\NBTGauges`。
 导出任务包使用 VIN 的 SHA-256 绑定，没有 VIN 明文，但哈希不是强匿名保证。
 
+## ID4 原厂运动仪表
+
+本地 ID4 镜像已确认包含原厂表盘资产和指针更新逻辑。当前先用左表水温、右表油温验证双表盘的数据映射：
+
+```sh
+python -m vehicle_gauges id4-preview --coolant 92 --oil 108
+```
+
+命令输出模拟读数、示例量程和指针位置（0–1）。它运行在电脑上，目前还没有接到车机界面。
+固件版本证据和后续适配项见 [ID4 原厂仪表分析](docs/id4-native-gauges.md)。
+
+### 仿真镜像下载
+
+[下载 ID4／HU_NBT 003_009_004 x86 仿真镜像（约 250 MiB）](https://media.githubusercontent.com/media/DAviS0d/BMW-NBT-Emulator/08279f65cdb6e5603d1bb8e2037f84c7b72db670/work/bridge-v2/ifs/walthread_keyboard_dma_v2_prio.ifs)
+来自 [BMW NBT Emulator](https://github.com/DAviS0d/BMW-NBT-Emulator/tree/08279f65cdb6e5603d1bb8e2037f84c7b72db670)，下载固定在该项目的具体提交。
+这是基于原厂 ID4 固件制作的 QEMU 仿真镜像，仅用于电脑仿真。
+
+下载后可运行 `shasum -a 256 walthread_keyboard_dma_v2_prio.ifs` 校验。预期 SHA-256 为 `3e8a20915913e31427ac91b1f5184bc2f51acbdbc4ea7d127332a0f7773cb48b`。
+
 ## 后续开发
 
 1. 取得真实 N13 ECU 身份报告，确认水温、油温、压力的读取标识、布局和换算，并对照独立参考读数。
 2. 建立经实车验证的精确配置库。不能把通用 `F4xx` 映射直接当成所有 BMW ECU 的支持保证。
-3. 实现原始 x86 NBT 的轻量采集器及原生仪表插件，生成单车部署包。
+3. 验证原厂双表盘的标签、单位、量程和数据绑定，再接入原始 x86 NBT 的轻量采集器。
 4. 逐个增加其他 ECU 配置，并验证安装、备份、恢复和运行负载。
 
 拟定采集策略：温度 1 Hz、压力最多 4 Hz、单个在途请求、离开页面停采、数据过期显示不可用、ECU 身份变化停采。
