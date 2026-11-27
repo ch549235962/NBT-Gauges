@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv*/
+.DS_Store
+.env*
+build/
+dist/
+logs/
+backups/
+identity*.json
+needs-validation*.json
+*-private.json
+*.pem
+*.pk8
+*.p7b
