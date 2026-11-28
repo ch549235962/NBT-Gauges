@@ -38,7 +38,7 @@ VIN 可用于核对，不能单靠 VIN 或“N13”标签推断实际安装的�
 ```sh
 python -m vehicle_gauges identify --gateway YOUR_GATEWAY_IP --ecu 12 --output identity-private.json
 python -m vehicle_gauges plan --report identity-private.json --vehicle "2014 F20 N13" --output needs-validation.json
-python -m unittest vehicle_gauges.test_provision -v
+python -m unittest discover -v
 ```
 
 原始身份报告包含 VIN，仅保留本机，不自动上传。新项目使用自己的 `NBTGauges` 数据目录：
@@ -47,13 +47,22 @@ macOS 在 `~/Library/Application Support/NBTGauges`，Windows 在 `%LOCALAPPDATA
 
 ## ID4 原厂运动仪表
 
-本地 ID4 镜像已确认包含原厂表盘资产和指针更新逻辑。当前先用左表水温、右表油温验证双表盘的数据映射：
+本地 ID4 镜像已确认包含原厂表盘资产和指针更新逻辑。新增读数按两组双表盘设计：水温／油温、涡轮压力／水温。原厂功率／扭矩页保留在适配方案中。
+
+在电脑上打开模拟台，可切换两组表盘、滑动调整模拟读数、取消勾选模拟数据缺失：
+
+```sh
+python -m vehicle_gauges id4-window
+```
+
+也可以在命令行检查两组表盘的模拟输入：
 
 ```sh
 python -m vehicle_gauges id4-preview --coolant 92 --oil 108
+python -m vehicle_gauges id4-preview --page boost --boost 0.8 --coolant 92
 ```
 
-命令输出模拟读数、示例量程和指针位置（0–1）。它运行在电脑上，目前还没有接到车机界面。
+命令输出模拟读数、示例量程和指针位置（0–1）。涡轮压力以 bar 表示相对大气压的表压。模拟台和命令目前在电脑上运行，车机界面仍待接入。
 固件版本证据和后续适配项见 [ID4 原厂仪表分析](docs/id4-native-gauges.md)。
 
 ### 仿真镜像下载
