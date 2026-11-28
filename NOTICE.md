@@ -16,3 +16,5 @@
 - https://github.com/gediz/bmw-unified-db
 
 未复制上述参考项目的协议实现或数据库。BMW、NBT 与 QNX 等名称分别属于相应权利人；本项目为独立开发项目。
+
+原始 ID4 的静态 HMI 插件结构与 ABI 依据 [nbt-android-auto 的 x86 插件验证记录](https://github.com/JayJay3071/nbt-android-auto/blob/3d1a4164e7b58b519f65149d558fb72983a5e6e3/docs/history/IDRIVE-HELLO.md)。本项目的三表盘由本项目代码绘制，构建使用的 BMW 库来自本地镜像。

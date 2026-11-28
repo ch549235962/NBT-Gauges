@@ -1,0 +1,62 @@
+<style>
+  #engine-page {
+    position: relative; width: 100%; aspect-ratio: 8 / 3; box-sizing: border-box;
+    background: #131820; color: #f1f5fa; text-align: left; overflow: hidden;
+  }
+  #engine-page header {
+    position: absolute; top: 0; inset-inline: 0; display: flex; justify-content: space-between;
+    align-items: center; padding: 1.5% 4%; border-bottom: 1px solid #506174;
+  }
+  #engine-page h3 { margin: 0; font-size: clamp(14px, 2.2vw, 28px); font-weight: 500; }
+  #engine-page small { color: #b9c8d6; font-size: clamp(10px, 1.35vw, 16px); }
+  #engine-page img { position: absolute; bottom: 4%; left: 12.5%; width: 75%; height: 76%; object-fit: contain; }
+</style>
+<nav aria-label="切换模拟器画面">
+  <button type="button" id="engine-launch" aria-controls="engine-page" aria-pressed="false">发动机仪表</button>
+  <button type="button" id="engine-return" aria-pressed="true">原厂画面</button>
+</nav>
+<section id="engine-page" aria-label="发动机仪表模拟页" hidden>
+  <header><h3>发动机仪表</h3><small>模拟数据</small></header>
+  <img src="data:image/png;base64,{{engine_panel_png}}"
+       alt="冷却液温度 92 °C，机油温度 108 °C，涡轮压力 0.80 bar">
+</section>
+<script>
+(() => {
+  const launch = document.querySelector('#engine-launch');
+  const back = document.querySelector('#engine-return');
+  const page = document.querySelector('#engine-page');
+  const canvas = document.querySelector('#c');
+  const controls = document.querySelector('#keys');
+  const keyboardHelp = controls?.nextElementSibling;
+  if (!canvas || !controls) return;
+  canvas.before(page);
+  page.before(launch.parentElement);
+
+  function showEngine(visible) {
+    page.hidden = !visible;
+    canvas.hidden = visible;
+    controls.hidden = visible;
+    if (keyboardHelp?.matches('p')) keyboardHelp.hidden = visible;
+    launch.setAttribute('aria-pressed', String(visible));
+    back.setAttribute('aria-pressed', String(!visible));
+  }
+
+  function navigate(visible) {
+    const url = new URL(window.location.href);
+    url.hash = visible ? 'engine' : '';
+    history.replaceState(null, '', url);
+    showEngine(visible);
+  }
+
+  launch.addEventListener('click', () => navigate(true));
+  back.addEventListener('click', () => navigate(false));
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || page.hidden) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    navigate(false);
+    launch.focus();
+  }, true);
+  showEngine(location.hash === '#engine');
+})();
+</script>

@@ -1,4 +1,4 @@
-"""Interactive desktop fixture for testing the two-dial telemetry pages."""
+"""Interactive desktop fixture for the additional ID4 instrument page."""
 
 import math
 import tkinter as tk
@@ -17,10 +17,7 @@ class ID4PreviewWindow:
 
         navigation = ttk.Frame(container)
         navigation.pack(fill='x', pady=(0, 10))
-        self.page = tk.StringVar(window, value='temperature')
-        for value, label in (('temperature', '水温／油温'), ('boost', '涡轮压力／水温')):
-            ttk.Radiobutton(navigation, text=label, value=value, variable=self.page,
-                            command=self.draw).pack(side='left', padx=(0, 14))
+        ttk.Label(navigation, text='发动机仪表').pack(side='left')
         ttk.Label(navigation, text='模拟数据').pack(side='right')
 
         self.canvas = tk.Canvas(container, bg='#171f28', highlightthickness=0)
@@ -44,12 +41,12 @@ class ID4PreviewWindow:
     def draw(self, _event=None):
         readings = [self.readings[signal].get() if self.available[signal].get() else None
                     for signal in DIALS]
-        dials = gauge_preview(self.page.get(), *readings)['dials']
+        dials = gauge_preview('engine', *readings)['dials']
         canvas = self.canvas
         width, height = canvas.winfo_width(), canvas.winfo_height()
         canvas.delete('all')
-        radius = min(width * 0.165, height * 0.36)
-        for center, dial in zip((width * 0.27, width * 0.73), dials):
+        radius = min(width / 7, height * 0.36)
+        for center, dial in zip((width / 6, width / 2, width * 5 / 6), dials):
             self._draw_dial(center, height * 0.46, radius, dial)
 
     def _draw_dial(self, x, y, radius, dial):
