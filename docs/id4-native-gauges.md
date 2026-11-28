@@ -27,10 +27,13 @@ Lua 测试只覆盖原厂 2D 指针脚本。三项读数使用单独的 HMI 插�
 
 `native/engine_page.cpp` 提供 QNX x86 的静态页面工厂，`native/NbtEngineGauges.xml` 声明原厂 HMI 可识别的独立菜单入口和图像组件。入口暂放在已有 x86 NBT 插件验证过的「多媒体」类别。页面包含静态模拟读数，适合验证入口、版面和返回行为。原厂运动仪表仍位于「车辆信息」。
 
-用本地 QNX 6.5 SDK 和当前仿真镜像对应的 `libAppFramework.A.so`、`libCoreFramework.A.so` 构建 `libNbtEngineGauges.so`。以 QNX 的 x86 无异常 C++ 目标编译，链接检查须通过 `-Wl,-z,defs`。同一输出目录内生成页面资源：
+用本地 QNX 6.5 SDK 和当前仿真镜像对应的 `libAppFramework.A.so`、`libCoreFramework.A.so` 构建 `libNbtEngineGauges.so`。在 QNX 构建环境中把 `HMI_LIB_DIR` 指向两个库所在的目录，再运行以下命令：
 
 ```sh
 python -m native.build_resources build/NbtEngineGauges
+qcc -V4.4.2,gcc_ntox86_cpp-ne -shared -fPIC -fno-exceptions -fno-rtti -Wl,-z,defs \
+  native/engine_page.cpp -L"$HMI_LIB_DIR" -lAppFramework.A -lCoreFramework.A \
+  -o build/NbtEngineGauges/libNbtEngineGauges.so
 ```
 
 资源生成需要 Pillow 10.1+。将构建得到的 `libNbtEngineGauges.so` 放进同一输出目录，再用独立仿真镜像验证：
@@ -42,4 +45,4 @@ python -m native.stage_emulator input.ifs build/NbtEngineGauges build/engine-tes
 
 镜像启动时把新插件复制到模拟器的临时磁盘，原厂页面文件保持原样。实时采集和画面更新尚待实现。
 
-本地 `HU_NBT 003_009_004` 仿真中，插件已交叉编译，启动日志已确认复制到 `Plugins` 目录。该仿真配置的 HMI 菜单里尚未出现插件入口。可用 `build_resources` 的 `--viewer-panel` 参数生成模拟器查看器的备用面板，直接预览同一组三表盘素材，点击「原厂画面」即可返回运行中的 ID4。
+本地 `HU_NBT 003_009_004` 仿真中，原生菜单「多媒体 → Engine gauges」已成功打开插件页。这个入口在冷启动后会晚于主菜单出现。原生 RHMI 图像组件的内容宽度约为 308 像素，因此车机版竖排三个表盘。实际打开页面已确认冷却液温度 `92 °C`、机油温度 `108 °C`、涡轮表压 `0.80 bar` 同时完整显示。`build_resources --viewer-panel` 可生成更宽的横排预览，点击「原厂画面」即可返回运行中的 ID4。
